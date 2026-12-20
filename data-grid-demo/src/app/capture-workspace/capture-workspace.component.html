@@ -1,0 +1,56 @@
+<div class="toolbar">
+  <button
+    type="button"
+    [class.active]="activeTab() === 'documents'"
+    (click)="switchTab('documents')"
+  >
+    Documents
+  </button>
+  <button
+    type="button"
+    [class.active]="activeTab() === 'batches'"
+    (click)="switchTab('batches')"
+  >
+    Batches
+  </button>
+  <button
+    type="button"
+    [class.active]="activeTab() === 'users'"
+    (click)="switchTab('users')"
+  >
+    Users
+  </button>
+  <input
+    type="search"
+    placeholder="Filter rows..."
+    [value]="gridState.filterText()"
+    (input)="onFilter($event)"
+  />
+</div>
+
+@switch (activeTab()) {
+  @case ('documents') {
+    <app-data-grid
+      [columns]="documentColumns"
+      [data]="documents"
+      rowKey="id"
+      (rowSelected)="onRowSelected($event)"
+    />
+  }
+  @case ('batches') {
+    <app-data-grid
+      [columns]="batchColumns"
+      [data]="batches"
+      rowKey="batchCode"
+      (rowSelected)="onRowSelected($event)"
+    />
+  }
+  @case ('users') {
+    <app-data-grid
+      [columns]="userColumns"
+      [data]="users"
+      rowKey="userId"
+      (rowSelected)="onRowSelected($event)"
+    />
+  }
+}

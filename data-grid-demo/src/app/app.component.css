@@ -1,0 +1,9 @@
+.app-shell {
+  padding: 1.5rem;
+  font-family: system-ui, sans-serif;
+}
+
+.app-title {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+}
