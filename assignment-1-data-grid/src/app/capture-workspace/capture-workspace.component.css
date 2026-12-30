@@ -14,6 +14,11 @@
   cursor: pointer;
 }
 
+.toolbar button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .toolbar button.active {
   background: #dce9fa;
   border-color: #6b9ad4;
@@ -25,4 +30,10 @@
   border: 1px solid #c9cfd6;
   border-radius: 4px;
   min-width: 14rem;
+}
+
+.error-banner {
+  margin: 0 0 0.75rem;
+  color: #a61d24;
+  font-size: 0.875rem;
 }

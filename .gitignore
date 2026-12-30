@@ -11,6 +11,7 @@ yarn-error.log*
 [Oo]bj/
 [Ll]og/
 [Ll]ogs/
+logs/
 TestResults/
 *.trx
 *.coverage

@@ -10,11 +10,11 @@ Generic Angular 19 standalone grid (`<app-data-grid>`) rendering Documents, Batc
 ## Run
 
 ```bash
-ng new data-grid-demo --standalone --style=css --routing=false
-cd data-grid-demo
-# copy src/app/* into this workspace
-ng serve
+npm install
+npx ng serve
 ```
+
+To stream live document statuses into the Documents tab, start `doc-queue-api` on `http://localhost:5000` before opening `http://localhost:4200`.
 
 ## Design notes
 

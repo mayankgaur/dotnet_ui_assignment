@@ -55,6 +55,10 @@ export class DataGridStateService<T extends object> {
     this._sort.set({ column, direction: 'asc' });
   }
 
+  resetSort(): void {
+    this._sort.set({ column: null, direction: 'asc' });
+  }
+
   selectRow(row: T | null): void {
     this._selectedRow.set(row);
   }

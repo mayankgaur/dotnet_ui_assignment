@@ -1,0 +1,108 @@
+<div class="toolbar">
+  <button
+    type="button"
+    [class.active]="activeTab() === 'documents'"
+    (click)="switchTab('documents')"
+  >
+    Documents
+  </button>
+  <button
+    type="button"
+    [class.active]="activeTab() === 'batches'"
+    (click)="switchTab('batches')"
+  >
+    Batches
+  </button>
+  <button
+    type="button"
+    [class.active]="activeTab() === 'users'"
+    (click)="switchTab('users')"
+  >
+    Users
+  </button>
+
+  @if (activeTab() === 'documents') {
+    <button type="button" (click)="submitSampleScan()">Enqueue Scan</button>
+    <button
+      type="button"
+      [disabled]="!gridState.selectedRow()"
+      (click)="deleteSelectedDocument()"
+    >
+      Delete Selected
+    </button>
+  }
+
+  @if (activeTab() === 'batches') {
+    <button type="button" (click)="addSampleBatch()">Create Batch</button>
+    <button
+      type="button"
+      [disabled]="!gridState.selectedRow()"
+      (click)="ingestSelectedBatch()"
+    >
+      Ingest Batch
+    </button>
+    <button
+      type="button"
+      [disabled]="!gridState.selectedRow()"
+      (click)="deleteSelectedBatch()"
+    >
+      Delete Batch
+    </button>
+  }
+
+  @if (activeTab() === 'users') {
+    <button type="button" (click)="addSampleUser()">Add User</button>
+    <button
+      type="button"
+      [disabled]="!gridState.selectedRow()"
+      (click)="toggleSelectedUserActive()"
+    >
+      Toggle Active
+    </button>
+    <button
+      type="button"
+      [disabled]="!gridState.selectedRow()"
+      (click)="deleteSelectedUser()"
+    >
+      Delete User
+    </button>
+  }
+
+  <input
+    type="search"
+    placeholder="Filter rows..."
+    [value]="gridState.filterText()"
+    (input)="onFilter($event)"
+  />
+</div>
+
+@if (documentApi.error() || batchApi.error() || userApi.error(); as err) {
+  <p class="error-banner" role="alert">{{ err }}</p>
+}
+
+@switch (activeTab()) {
+  @case ('documents') {
+    <app-data-grid
+      [columns]="documentColumns"
+      [data]="documentApi.documents()"
+      rowKey="id"
+      (rowSelected)="onRowSelected($event)"
+    />
+  }
+  @case ('batches') {
+    <app-data-grid
+      [columns]="batchColumns"
+      [data]="batchApi.batches()"
+      rowKey="batchCode"
+      (rowSelected)="onRowSelected($event)"
+    />
+  }
+  @case ('users') {
+    <app-data-grid
+      [columns]="userColumns"
+      [data]="userApi.users()"
+      rowKey="userId"
+      (rowSelected)="onRowSelected($event)"
+    />
+  }
+}

@@ -16,7 +16,7 @@ export interface DocumentRow {
   id: number;
   fileName: string;
   pages: number;
-  status: 'Queued' | 'Indexed' | 'Error';
+  status: 'Queued' | 'Processing' | 'Indexed' | 'Error';
 }
 
 export interface BatchRow {

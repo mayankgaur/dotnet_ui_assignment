@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { DataGridComponent } from '../data-grid/data-grid.component';
 import {
   BatchRow,
@@ -7,6 +7,9 @@ import {
   UserRow,
 } from '../data-grid/data-grid.models';
 import { DataGridStateService } from '../data-grid/data-grid.state';
+import { BatchApiService } from '../services/batch-api.service';
+import { DocumentApiService } from '../services/document-api.service';
+import { UserApiService } from '../services/user-api.service';
 
 type DatasetTab = 'documents' | 'batches' | 'users';
 
@@ -19,9 +22,16 @@ type DatasetTab = 'documents' | 'batches' | 'users';
   styleUrl: './capture-workspace.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CaptureWorkspaceComponent {
+export class CaptureWorkspaceComponent implements OnInit {
   protected readonly gridState = inject(DataGridStateService);
+  protected readonly documentApi = inject(DocumentApiService);
+  protected readonly batchApi = inject(BatchApiService);
+  protected readonly userApi = inject(UserApiService);
   protected readonly activeTab = signal<DatasetTab>('documents');
+
+  private uploadCounter = 1;
+  private batchCounter = 403;
+  private userCounter = 4;
 
   readonly documentColumns: readonly GridColumn<DocumentRow>[] = [
     { key: 'id', header: 'ID' },
@@ -48,26 +58,18 @@ export class CaptureWorkspaceComponent {
     },
   ];
 
-  readonly documents: readonly DocumentRow[] = [
-    { id: 101, fileName: 'inv-2026-001.pdf', pages: 4, status: 'Indexed' },
-    { id: 102, fileName: 'po-8842.tiff', pages: 12, status: 'Queued' },
-    { id: 103, fileName: 'claim-scan.pdf', pages: 2, status: 'Error' },
-  ];
-
-  readonly batches: readonly BatchRow[] = [
-    { batchCode: 'B-401', scanner: 'Mailroom-01', itemCount: 38, createdAt: '2026-12-20' },
-    { batchCode: 'B-402', scanner: 'AP-Desk-03', itemCount: 15, createdAt: '2026-12-20' },
-  ];
-
-  readonly users: readonly UserRow[] = [
-    { userId: 'u-01', fullName: 'A. Kulkarni', role: 'Operator', active: true },
-    { userId: 'u-02', fullName: 'R. Nair', role: 'Reviewer', active: false },
-  ];
+  ngOnInit(): void {
+    this.documentApi.load();
+    this.documentApi.connectEvents();
+    this.batchApi.load();
+    this.userApi.load();
+  }
 
   protected switchTab(tab: DatasetTab): void {
     this.activeTab.set(tab);
     this.gridState.selectRow(null);
     this.gridState.setFilter('');
+    this.gridState.resetSort();
   }
 
   protected onFilter(event: Event): void {
@@ -75,7 +77,80 @@ export class CaptureWorkspaceComponent {
     this.gridState.setFilter(value);
   }
 
-  protected onRowSelected(row: DocumentRow | BatchRow | UserRow): void {
-    console.debug('selected row', row);
+  protected submitSampleScan(): void {
+    const seq = this.uploadCounter++;
+    this.documentApi.submit(`scan-${seq}.pdf`, (seq % 8) + 1);
   }
+
+  protected deleteSelectedDocument(): void {
+    const selected = this.gridState.selectedRow() as DocumentRow | null;
+    if (!selected || this.activeTab() !== 'documents') {
+      return;
+    }
+    this.documentApi.remove(selected.id);
+    this.gridState.selectRow(null);
+  }
+
+  protected addSampleBatch(): void {
+    const code = `B-${this.batchCounter++}`;
+    this.batchApi.create({
+      batchCode: code,
+      scanner: 'Mailroom-02',
+      itemCount: 4,
+    });
+  }
+
+  protected ingestSelectedBatch(): void {
+    const selected = this.gridState.selectedRow() as BatchRow | null;
+    if (!selected || this.activeTab() !== 'batches') {
+      return;
+    }
+    this.batchApi.ingest(selected.batchCode, () => {
+      this.switchTab('documents');
+    });
+  }
+
+  protected deleteSelectedBatch(): void {
+    const selected = this.gridState.selectedRow() as BatchRow | null;
+    if (!selected || this.activeTab() !== 'batches') {
+      return;
+    }
+    this.batchApi.remove(selected.batchCode);
+    this.gridState.selectRow(null);
+  }
+
+  protected addSampleUser(): void {
+    const num = String(this.userCounter++).padStart(2, '0');
+    this.userApi.create({
+      userId: `u-${num}`,
+      fullName: `Operator ${num}`,
+      role: 'Operator',
+      active: true,
+    });
+  }
+
+  protected toggleSelectedUserActive(): void {
+    const selected = this.gridState.selectedRow() as UserRow | null;
+    if (!selected || this.activeTab() !== 'users') {
+      return;
+    }
+    const updated: UserRow = { ...selected, active: !selected.active };
+    this.userApi.update(selected.userId, {
+      fullName: updated.fullName,
+      role: updated.role,
+      active: updated.active,
+    });
+    this.gridState.selectRow(updated);
+  }
+
+  protected deleteSelectedUser(): void {
+    const selected = this.gridState.selectedRow() as UserRow | null;
+    if (!selected || this.activeTab() !== 'users') {
+      return;
+    }
+    this.userApi.remove(selected.userId);
+    this.gridState.selectRow(null);
+  }
+
+  protected onRowSelected(_row: DocumentRow | BatchRow | UserRow): void {}
 }
